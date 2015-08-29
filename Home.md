@@ -37,7 +37,7 @@ After several test for files of more than 1.000.000 the records the time for ans
 ### Testing
 
 1. [Dowload the code](https://github.com/fran9rodriguez/GeoLocalizationService)
-2. Go to web.config and introducte the path of your CSV in <add key="fileLocations" value="E:\Fran\Projects\GeoLocalizationService\GeoLocalizationDL\Data\locationsMedium.csv" />
+2. Go to web.config and introducte the path of your CSV in `<add key="fileLocations" value="E:\Fran\Projects\GeoLocalizationService\GeoLocalizationDL\Data\locationsMedium.csv" />`
 3. go to SearchService.svc in GeolocalizationWS
 4. Compile and F5
 5. http://localhost:63577/SearchService.svc/GetLocations/52.357596/4.916209/1000/100
