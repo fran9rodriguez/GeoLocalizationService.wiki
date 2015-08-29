@@ -1,5 +1,3 @@
-# Welcome to the GeoLocalizationService wiki!
-
 # Description
 This project is a webservice developed with WCF to expose rest services for geolocalization. The project is part of a small software which is also composed by a Google Maps user interface which is used to test this webservice. The code of the user interface can be downloaded [here](https://github.com/fran9rodriguez/GoogleMapsUI).
 
