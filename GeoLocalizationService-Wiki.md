@@ -22,17 +22,18 @@ In order to decide which is the best way to grab a huge amount of rows from the 
 3. getAllLocationsStreamParallel. Get the CSV locations using StreamReader and Parallel.For with the MaxDegreeOfParallelism = Environment.ProcessorCount * 10
 4. GetLocationsLinqToExcel. Get the CSV locations using LinqToExcel
 5. GetLocationsOldbConnection. Get the CSV locations using OldbCOnnection
-6. Async approach. This approach was based on the idea to make the search using Task.WhenAll where the different tasks will compute parts of the Excel File. THe problem with it was that different threads use the same resource, thus you need to lock the resource and finally the time is the same and the effort to merge the partials results is greater than read the file once using getAllLocationsStreamParallel
+
 
 After get the data, the business layer method "GeoQuerys.GetLocations" sort the list of locations and limit it to the max number of results using LINQ querys.
 
 ###Results
+![Timing Excel](https://github.com/fran9rodriguez/GeoLocalizationService/blob/master/TimingExcel.PNG)
 
 ### Optimization
-After several test with files with more than 1.000.000 the records the time for answer is about 2 seconds. This delay is due to the time needed to load the excel file, for this reason i've explored different optimization alternatives.
+After several test with files with more than 1.000.000 of records the time for answer is about 3 seconds. This delay is due to the time to read the CSV file, for this reason i've explored different optimization alternatives.
 
-1. Cache. The time for ordering and filtering is less than 1 seg and 
-2. Async tasks.
+1. Cache. The time for ordering and filtering files with more than 1.000.000 is between 1 and 2 seg, thus if we caching the locations and eliminate the File read time we can get an reasonable answer time.
+2. Async approach. This approach was based on the idea to make the search using Task.WhenAll where the different tasks will compute parts of the Excel File. THe problem with it was that different threads use the same resource, thus you need to lock the resource and finally the time is the same and the effort to merge the partials results is greater than read the file once using getAllLocationsStreamParallel. Probably this option using SQL Server or MongoDB as datasource could be the best.
 
 ### Testing
 
