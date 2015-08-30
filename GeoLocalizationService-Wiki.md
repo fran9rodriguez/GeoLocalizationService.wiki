@@ -1,5 +1,5 @@
 # Description
-This project is a webservice developed with WCF to expose rest services for geolocalization. The project is part of a small software which is also composed by a Google Maps user interface which is used to test this webservice. The code of the user interface can be downloaded [here](https://github.com/fran9rodriguez/GoogleMapsUI).
+This project is a webservice developed with WCF to expose REST services for Geolocalization. The project is part of a small software which is also composed by a Google Maps user interface which is used to test this webservice. The code of the user interface can be downloaded [here](https://github.com/fran9rodriguez/GoogleMapsUI).
 
 # Architecture
 The WebService is composed by 4 parts. The Webservice interface (GeoLocalizationWS), a Business Layer (GeolocalizationBL), a Data Layer (GeoLocalizationDL) and a Cross Layer (GeoLocalizationCL). This Last Layer is used to connect with external services such as Loggly.com to register the exceptions and traces and to define the cross objects to use in the application. Finally, the project also contains an extra project for unit tests called GeolocalizaionUT
@@ -17,19 +17,21 @@ The service grab the data from an Excel file with CSV format which contains Loca
 
 In order to decide which is the best way to grab a huge amount of rows from the excel file I've develop different methods with different approaches, and after comparison, I think the best way is to read the file with StreamReader and using Parallel Loop. The approaches have been the following:
 
-1. getAllLocationsFileReaderLinq
-2. getAllLocationsStream
-3. getAllLocationsStreamParallel
-4. GetLocationsLinqToExcel
-5. GetLocationsOldbConnection
-6. Async approach
+1. getAllLocationsFileReaderLinq. Get the CSV locations using File.ReadAllLines in a LINQ query
+2. getAllLocationsStream. Get the CSV locations using StreamReader
+3. getAllLocationsStreamParallel. Get the CSV locations using StreamReader and Parallel.For with the MaxDegreeOfParallelism = Environment.ProcessorCount * 10
+4. GetLocationsLinqToExcel. Get the CSV locations using LinqToExcel
+5. GetLocationsOldbConnection. Get the CSV locations using OldbCOnnection
+6. Async approach. This approach was based on the idea to make the search using Task.WhenAll where the different tasks will compute parts of the Excel File. THe problem with it was that different threads use the same resource, thus you need to lock the resource and finally the time is the same and the effort to merge the partials results is greater than read the file once using getAllLocationsStreamParallel
 
 After get the data, the business layer method "GeoQuerys.GetLocations" sort the list of locations and limit it to the max number of results using LINQ querys.
 
-### Optimization
-After several test for files of more than 1.000.000 the records the time for answer is about 2 seconds. This delay is due to the time needed to load the excel file, for this reason i've explored different optimization alternatives.
+###Results
 
-1. Cache
+### Optimization
+After several test with files with more than 1.000.000 the records the time for answer is about 2 seconds. This delay is due to the time needed to load the excel file, for this reason i've explored different optimization alternatives.
+
+1. Cache. The time for ordering and filtering is less than 1 seg and 
 2. Async tasks.
 
 ### Testing
