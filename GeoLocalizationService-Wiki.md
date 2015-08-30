@@ -1,39 +1,39 @@
 # Description
-This project is a webservice developed with WCF to expose REST services for Geolocalization. The project is part of a small software which is also composed by a Google Maps user interface which is used to test this webservice. The code of the user interface can be downloaded [here](https://github.com/fran9rodriguez/GoogleMapsUI).
+This project is a web service developed with WCF to offer REST services for Geolocalization. The project is part of a small software. It is also composed of a Google Maps user interface which is used to test this web service. The code of the user interface can be downloaded [here](https://github.com/fran9rodriguez/GoogleMapsUI).
 
 # Architecture
-The WebService is composed by 4 parts. The Webservice interface (GeoLocalizationWS), a Business Layer (GeolocalizationBL), a Data Layer (GeoLocalizationDL) and a Cross Layer (GeoLocalizationCL). This Last Layer is used to connect with external services such as Loggly.com to register the exceptions and traces and to define the cross objects to use in the application. Finally, the project also contains an extra project for unit tests called GeolocalizaionUT
+The Web Service is composed of 4 parts: Web service interface (GeoLocalizationWS), Business Layer (GeolocalizationBL),  Data Layer (GeoLocalizationDL) and  Cross Layer (GeoLocalizationCL). The Cross Layer is used to connect with external services such as Loggly.com to register the exceptions and traces and to define the cross objects to use in the application. Finally, the project also contains a module for unit tests called GeolocalizaionUT
 
 # Services
 ## SearchResults GetLocations(string Latitude, string Longitude, string maxDistance, string maxResults)
 ### Description
-This service provides a json object with the results of a search of Locations. This search is carried out around a location (defined by Latitude and Longitude) in an area with a distance "maxDistance". The number of rows in the answer will be limited by "maxResults".
+This service provides a json object which contains the results of a Locations search. This search is carried out around a location (defined by Latitude and Longitude) in an area with a distance "maxDistance". The number of rows in the answer will be limited by "maxResults".
 
-The service grab the data from an Excel file with CSV format which contains Locations information (address, latitude, longitude). The Data Layer implement an ExcelDL class to extract the data, but in case that you want to change the data source, you only need to do the following:
+The service grabs the data from an Excel file with CSV format which contains Locations information (address, latitude, longitude). The Data Layer implements an ExcelDL class to extract the data, but in case that you want to change the data source, you only need to do the following:
 
 1. Change the key <add key="dataSource" value="CSV" /> web.config for a new value. for instance SQL
 2. Implement the new class in the Data Layer which should inherit from IDataSource 
 3. Update the method that you need in GeoData class
 
-In order to decide which is the best way to grab a huge amount of rows from the excel file I've develop different methods with different approaches, and after comparison, I think the best way is to read the file with StreamReader and using Parallel Loop. The approaches have been the following:
+In order to decide which the best way to grab a huge amount of rows from the excel file is, I've developed different methods with different approaches, and after comparison, I think the best way is to read the file with File.ReadAllLines and use Parallel Loop. The approaches have been the following:
 
 1. getAllLocationsFileReaderLinq. Get the CSV locations using File.ReadAllLines in a LINQ query
 2. getAllLocationsStream. Get the CSV locations using StreamReader
-3. getAllLocationsStreamParallel. Get the CSV locations using StreamReader and Parallel.For with the MaxDegreeOfParallelism = Environment.ProcessorCount * 10
+3. getAllLocationsStreamParallel. Get the CSV locations using File.ReadAllLines and Parallel.For with the MaxDegreeOfParallelism = Environment.ProcessorCount * 10
 4. GetLocationsLinqToExcel. Get the CSV locations using LinqToExcel
 5. GetLocationsOldbConnection. Get the CSV locations using OldbCOnnection
 
 
-After get the data, the business layer method "GeoQuerys.GetLocations" sort the list of locations and limit it to the max number of results using LINQ querys.
+After getting the data, the business layer method "GeoQuerys.GetLocations" sorts the list of locations and limits it to the max number of results using LINQ querys.
 
 ###Results
 ![Timing Excel](https://github.com/fran9rodriguez/GeoLocalizationService/blob/master/TimingExcel.PNG)
 
 ### Optimization
-After several test with files with more than 1.000.000 of records the time for answer is about 3 seconds. This delay is due to the time to read the CSV file, for this reason i've explored different optimization alternatives.
+After several tests with files with more than 1.000.000 records, the response time is about 3 seconds. This delay is due to the time needed to read the CSV file. For this reason I've explored different optimization alternatives.
 
-1. Cache. The time for ordering and filtering files with more than 1.000.000 is between 1 and 2 seg, thus if we caching the locations and eliminate the File read time we can get an reasonable answer time.
-2. Async approach. This approach was based on the idea to make the search using Task.WhenAll where the different tasks will compute parts of the Excel File. THe problem with it was that different threads use the same resource, thus you need to lock the resource and finally the time is the same and the effort to merge the partials results is greater than read the file once using getAllLocationsStreamParallel. Probably this option using SQL Server or MongoDB as datasource could be the best.
+1. Cache. The time for ordering and filtering files with more than 1.000.000 is between 1 and 2 seg, thus if we cache the locations and eliminate the File read time, we can get reasonable response time.
+2. Async approach. This approach was based on the idea to make the search using Task.WhenAll where the different tasks will compute parts of the Excel File. The problem with it was that different threads use the same resource, thus you need to lock the resource and finally the time is the same and the effort to merge the partials results is greater than reading the file once using getAllLocationsStreamParallel. Probably this option using SQL Server or MongoDB as datasource could be the best.
 
 ### Testing
 
